@@ -53,6 +53,12 @@ type SuiNetworkInfo = {
 
 const DO_NOT_REMOVE_WALLET_FROM = ["OKX", "Bitget"] as const;
 
+// Wallets build a Transaction instance with their own @mysten/sui client, which
+// can write fields our SDK cannot serialize; from JSON they rebuild it themselves.
+function jsonOnly(transaction: Transaction) {
+  return { toJSON: () => transaction.toJSON() };
+}
+
 export class SuiWallet extends Wallet<
   typeof CHAIN_ID_SUI,
   void,
@@ -124,7 +130,7 @@ export class SuiWallet extends Wallet<
     );
 
     return signTransaction({
-      transaction,
+      transaction: jsonOnly(transaction),
       account: this.activeAccount,
       chain: this.activeAccount.chains[0],
     });
@@ -159,7 +165,7 @@ export class SuiWallet extends Wallet<
       );
 
     const result = await signAndExecuteTransaction({
-      transaction: options.transaction,
+      transaction: jsonOnly(options.transaction),
       account: this.activeAccount,
       chain: this.activeAccount.chains[0],
     });

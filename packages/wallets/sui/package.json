@@ -18,6 +18,7 @@
     "build:esm": "tsc -p tsconfig.esm.json",
     "build": "shx rm -rf dist && npm run build:esm",
     "clean": "shx rm -rf dist",
+    "test": "bun test",
     "prepublish": "npm run build"
   },
   "files": [
